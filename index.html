@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1a0b2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Darn &amp; Jen — Play Together</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: B-movie monster poster meets 90s cartridge box — loud, fun, one tap to play.
+   IDEA: a drive-in ticket stub: HOST (you) and JOIN (your friend) are the two halves.
+   PICTURE: the live game screen itself; before that, a lime "slime" title over purple night.
+   COLOUR and TYPE: night purple #1a0b2e, slime lime #9cff2e, blood red #ff3355; Bangers + Rubik.
+   LAYOUT: one column on phones; in-game the screen centers with pads on both sides in landscape. */
+:root{--night:#1a0b2e;--deep:#0e0619;--slime:#9cff2e;--blood:#ff3355;--ink:#f4ecff;--dim:#b9a6d6;
+  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--deep);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+button,input{font:inherit}
+.hide{display:none!important}
+/* ---------- lobby ---------- */
+#lobby{position:fixed;inset:0;overflow-y:auto;padding:calc(24px + var(--sat)) max(18px,var(--sar)) calc(28px + var(--sab)) max(18px,var(--sal));
+  background:radial-gradient(120% 70% at 50% 0%,#3a1466 0%,var(--night) 55%,var(--deep) 100%)}
+.wrap{max-width:560px;margin:0 auto}
+h1{font:400 clamp(46px,13vw,76px)/.9 Bangers,Impact,sans-serif;letter-spacing:1px;margin:8px 0 6px;color:var(--slime);
+  text-shadow:0 4px 0 #3d6b00,0 10px 24px rgba(156,255,46,.25)}
+h1 small{display:block;font-size:.42em;color:var(--ink);text-shadow:0 3px 0 #5a1f99;letter-spacing:2px}
+.lead{color:var(--dim);margin:0 0 22px}
+.card{background:#25103f;border:2px solid #3c1d63;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 10px 0 rgba(0,0,0,.25)}
+.card h2{font:400 30px/1 Bangers,Impact,sans-serif;letter-spacing:1px;margin:0 0 8px}
+.card p{margin:6px 0 14px;color:var(--dim)}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;border:0;border-radius:14px;
+  font:400 26px/1 Bangers,Impact,sans-serif;letter-spacing:1px;color:#10200a;background:var(--slime);box-shadow:0 5px 0 #3d6b00;cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #3d6b00}
+.btn.red{background:var(--blood);color:#fff;box-shadow:0 5px 0 #8a0f25}
+.btn.ghost{background:#3c1d63;color:var(--ink);box-shadow:0 5px 0 #24103d;font-size:20px;min-height:46px}
+.row{display:flex;gap:10px}
+input[type=text]{width:100%;min-height:54px;border-radius:14px;border:2px solid #3c1d63;background:var(--deep);color:var(--ink);
+  font:400 30px/1 Bangers,Impact,sans-serif;letter-spacing:6px;text-transform:uppercase;text-align:center}
+input:focus-visible,button:focus-visible{outline:3px solid var(--slime);outline-offset:2px}
+.note{font-size:13px;color:var(--dim)}
+details{color:var(--dim);font-size:14px}summary{cursor:pointer;min-height:32px}
+details input{font:14px Rubik,sans-serif;letter-spacing:0;text-transform:none;text-align:left;min-height:40px;padding:0 10px;margin:4px 0}
+/* ---------- play screen ---------- */
+#play{position:fixed;inset:0;background:#000;display:flex;align-items:center;justify-content:center}
+#game{width:100%;height:100%}
+#remote{width:100%;height:100%;object-fit:contain;background:#000}
+@media (prefers-reduced-motion:reduce){#hud{transition:none}}
+#hud.mini{opacity:.28;transform:translateX(-50%) scale(.8);transform-origin:top center}#hud.mini:hover,#hud.mini:active{opacity:1}
+#hud{transition:opacity .4s,transform .4s;position:fixed;top:calc(6px + var(--sat));left:50%;transform:translateX(-50%);z-index:50;display:flex;gap:8px;align-items:center;
+  max-width:calc(100% - 20px);flex-wrap:wrap;justify-content:center}
+.pill{background:rgba(26,11,46,.88);border:2px solid #3c1d63;border-radius:999px;padding:6px 14px;font-size:14px;white-space:nowrap;color:var(--ink);min-height:36px;display:flex;align-items:center;gap:6px}
+.pill b{color:var(--slime);font:400 20px/1 Bangers,Impact,sans-serif;letter-spacing:3px}
+.pill button{border:0;background:var(--slime);color:#10200a;border-radius:999px;padding:4px 10px;font-weight:700;font-size:13px;min-height:28px}
+.dot{width:10px;height:10px;border-radius:50%;background:#777}.dot.on{background:var(--slime);box-shadow:0 0 8px var(--slime)}
+#invite{position:fixed;inset:0;z-index:60;background:rgba(14,6,25,.86);display:flex;align-items:center;justify-content:center;padding:20px}
+#invite .card{max-width:420px;width:100%;text-align:center}
+.code{font:400 54px/1 Bangers,Impact,sans-serif;letter-spacing:10px;color:var(--slime);margin:6px 0 4px}
+.link{word-break:break-all;font-size:13px;color:var(--dim);background:var(--deep);border-radius:10px;padding:8px;margin:8px 0 14px}
+/* ---------- guest touch pad ---------- */
+#pad{position:fixed;inset:0;z-index:40;pointer-events:none;touch-action:none;user-select:none;-webkit-user-select:none}
+#pad .zone{pointer-events:auto;position:absolute;touch-action:none}
+.dpad{left:calc(14px + var(--sal));bottom:calc(18px + var(--sab));width:168px;height:168px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.12) 0 30%,rgba(255,255,255,.06) 31% 100%);border:2px solid rgba(255,255,255,.18)}
+.dpad i{position:absolute;width:56px;height:56px;border-radius:12px;background:rgba(255,255,255,.16)}
+.dpad i.u{left:56px;top:0}.dpad i.d{left:56px;bottom:0}.dpad i.l{left:0;top:56px}.dpad i.r{right:0;top:56px}
+.dpad i.on{background:rgba(156,255,46,.55)}
+.face{right:calc(14px + var(--sar));bottom:calc(18px + var(--sab));width:184px;height:184px}
+.b{position:absolute;width:66px;height:66px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font:400 26px/1 Bangers,Impact,sans-serif;color:#fff;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.28)}
+.b.on{background:rgba(156,255,46,.6);color:#10200a}
+.b.x{left:59px;top:0}.b.y{left:0;top:59px}.b.a{right:0;top:59px}.b.bb{left:59px;bottom:0}
+.sh{top:calc(54px + var(--sat));width:110px;height:48px}
+.sh.lft{left:calc(14px + var(--sal))}.sh.rgt{right:calc(14px + var(--sar))}
+.sh .b{position:static;width:100%;height:100%;border-radius:14px}
+.mid{left:50%;transform:translateX(-50%);bottom:calc(10px + var(--sab));display:flex;gap:12px}
+.mid .b{position:static;width:84px;height:34px;border-radius:999px;font-size:16px;letter-spacing:1px}
+@media (orientation:portrait){ #remote{object-position:50% 18%} .dpad{bottom:calc(70px + var(--sab))} .face{bottom:calc(60px + var(--sab))} .sh{top:auto;bottom:calc(250px + var(--sab))} }
+#toast{position:fixed;left:50%;bottom:calc(16px + var(--sab));transform:translateX(-50%);z-index:80;background:var(--blood);color:#fff;
+  padding:10px 16px;border-radius:12px;font-weight:700;max-width:90%;text-align:center}
+#sound{position:fixed;z-index:55;left:50%;top:50%;transform:translate(-50%,-50%)}
+</style>
+</head>
+<body>
+<section id="lobby">
+  <div class="wrap">
+    <h1><small>ZOMBIES ATE MY NEIGHBORS</small>DARN &amp; JEN</h1>
+    <p class="lead">Two phones, one game. You host it on your phone, your friend joins from theirs with a link. Android and iPhone both work.</p>
+
+    <div class="card" id="hostCard">
+      <h2>Host the game</h2>
+      <p>Pick your <b>Darn &amp; Jen .smc</b> ROM from this phone. It stays on your phone and is never uploaded.</p>
+      <input id="rom" type="file" accept=".smc,.sfc,.zip,application/octet-stream" class="hide">
+      <button class="btn" id="pickRom">Choose ROM &amp; Start</button>
+    </div>
+
+    <div class="card">
+      <h2>Join a friend</h2>
+      <p>Type the 5-letter code from your friend's screen, or just open their invite link.</p>
+      <div class="row"><input id="code" type="text" maxlength="5" autocomplete="off" autocapitalize="characters" placeholder="CODE" aria-label="Room code"></div>
+      <div style="height:10px"></div>
+      <button class="btn red" id="joinBtn">Join as Jen</button>
+    </div>
+
+    <details>
+      <summary>Connection settings (only if joining fails)</summary>
+      <p class="note">Some mobile networks block direct phone-to-phone links. A TURN relay fixes that. Paste one here on <b>both</b> phones (it's saved on this phone only).</p>
+      <input id="turnUrl" type="text" placeholder="turn:relay.example.com:3478" aria-label="TURN URL">
+      <input id="turnUser" type="text" placeholder="username" aria-label="TURN username">
+      <input id="turnPass" type="text" placeholder="password" aria-label="TURN password">
+    </details>
+    <p class="note">Player 1 (host) = Darn. Player 2 (joiner) = Jen — on the title screen both players press START to start a 2-player game.</p>
+  </div>
+</section>
+
+<section id="play" class="hide">
+  <div id="game"></div>
+  <video id="remote" class="hide" playsinline autoplay muted></video>
+</section>
+
+<div id="hud" class="hide">
+  <span class="pill"><span class="dot" id="dot"></span><span id="status">Waiting for player 2</span></span>
+  <span class="pill hide" id="codePill">Code <b id="codeSmall"></b><button id="showInvite">Invite</button></span>
+</div>
+
+<div id="invite" class="hide">
+  <div class="card">
+    <h2>Invite your friend</h2>
+    <p>They open this link on their phone (or type the code on the Join card):</p>
+    <div class="code" id="codeBig"></div>
+    <div class="link" id="linkText"></div>
+    <div class="row">
+      <button class="btn" id="shareBtn">Share link</button>
+      <button class="btn ghost" id="copyBtn">Copy</button>
+    </div>
+    <div style="height:10px"></div>
+    <button class="btn ghost" id="closeInvite">Back to game</button>
+  </div>
+</div>
+
+<button class="btn red hide" id="sound" style="width:auto;padding:0 24px">Tap for sound 🔊</button>
+
+<div id="pad" class="hide" aria-label="Touch controller">
+  <div class="zone sh lft"><div class="b" data-k="10">L</div></div>
+  <div class="zone sh rgt"><div class="b" data-k="11">R</div></div>
+  <div class="zone dpad" id="dpad"><i class="u"></i><i class="d"></i><i class="l"></i><i class="r"></i></div>
+  <div class="zone face"><div class="b x" data-k="9">X</div><div class="b y" data-k="1">Y</div><div class="b a" data-k="8">A</div><div class="b bb" data-k="0">B</div></div>
+  <div class="zone mid"><div class="b" data-k="2">SELECT</div><div class="b" data-k="3">START</div></div>
+</div>
+
+<div id="toast" class="hide"></div>
+
+<!-- Tap game audio so it can be streamed to player 2. Must run before the emulator loads. -->
+<script>
+(function(){
+  var orig = AudioNode.prototype.connect;
+  window.__taps = [];
+  AudioNode.prototype.connect = function(dest){
+    var r = orig.apply(this, arguments);
+    try{
+      if (dest && this.context && dest === this.context.destination){
+        var c = this.context;
+        if (!c.__tap){ c.__tap = c.createMediaStreamDestination(); window.__taps.push(c.__tap); }
+        orig.call(this, c.__tap);
+      }
+    }catch(e){}
+    return r;
+  };
+})();
+</script>
+<script src="peerjs.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const PREFIX = 'darnjen-zamn-';
+const qs = new URLSearchParams(location.search);
+// SNES button ids (libretro order): B0 Y1 SEL2 START3 UP4 DOWN5 LEFT6 RIGHT7 A8 X9 L10 R11
+const UP=4, DOWN=5, LEFT=6, RIGHT=7;
+
+function toast(msg, ms=3500){ const t=$('toast'); t.textContent=msg; t.classList.remove('hide'); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.add('hide'),ms); }
+function store(k,v){ try{ v===undefined ? null : localStorage.setItem(k,v); return localStorage.getItem(k)||''; }catch(e){ return ''; } }
+['turnUrl','turnUser','turnPass'].forEach(id=>{ $(id).value = store('dj-'+id); $(id).addEventListener('change',()=>store('dj-'+id,$(id).value.trim())); });
+
+function peerOptions(){
+  const ice=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}];
+  const tu=$('turnUrl').value.trim();
+  if (tu) ice.push({urls:tu, username:$('turnUser').value.trim(), credential:$('turnPass').value.trim()});
+  const o={config:{iceServers:ice}, debug:1};
+  if (qs.get('peerhost')){ o.host=qs.get('peerhost'); o.port=+(qs.get('peerport')||9000); o.path=qs.get('peerpath')||'/'; o.secure=qs.get('peersecure')==='1'; }
+  return o;
+}
+function makeCode(){ const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s=''; const r=crypto.getRandomValues(new Uint8Array(5)); for(const x of r) s+=A[x%A.length]; return s; }
+function showPlay(){ $('lobby').classList.add('hide'); $('play').classList.remove('hide'); $('hud').classList.remove('hide');
+  try{ screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(()=>{}); }catch(e){} }
+function setStatus(txt,on){ $('status').textContent=txt; $('dot').classList.toggle('on',!!on); const h=$('hud'); h.classList.remove('mini'); clearTimeout(setStatus.t); if (on) setStatus.t=setTimeout(()=>h.classList.add('mini'),4000); }
+
+/* ======================= HOST ======================= */
+let emuReady=false, guestConn=null, guestCall=null, code='';
+const lastMasks=[0,0];
+function applyLocal(player, mask){
+  if (!emuReady) return;
+  const gm = window.EJS_emulator && EJS_emulator.gameManager; if (!gm) return;
+  const last=lastMasks[player];
+  for (let i=0;i<12;i++){ const was=(last>>i)&1, now=(mask>>i)&1; if (was!==now) gm.simulateInput(player,i,now); }
+  lastMasks[player]=mask;
+}
+const applyMask = m => applyLocal(1, m);
+function hostStream(){
+  const cv = (window.EJS_emulator && EJS_emulator.canvas) || document.querySelector('#game canvas');
+  const s = cv.captureStream(30);
+  for (const t of window.__taps){ for (const a of t.stream.getAudioTracks()) s.addTrack(a); }
+  return s;
+}
+function startHost(file){
+  showPlay();
+  code = makeCode();
+  window.EJS_player='#game'; window.EJS_core='snes'; window.EJS_pathtodata='data/';
+  window.EJS_gameUrl=file; window.EJS_gameName='DarnAndJen'; window.EJS_startOnLoaded=true;
+  window.EJS_color='#9cff2e'; window.EJS_backgroundColor='#000'; window.EJS_threads=false;
+  window.EJS_disableDatabases=true; window.EJS_volume=0.8;
+  window.EJS_defaultOptions={'virtual-gamepad':'disabled'};
+  $('pad').classList.remove('hide'); setupPad(m=>applyLocal(0,m));
+  window.EJS_onGameStart=()=>{ emuReady=true; openRoom(); };
+  const s=document.createElement('script'); s.src='data/loader.js'; document.body.appendChild(s);
+  setStatus('Loading game…');
+}
+function openRoom(){
+  const peer = new Peer(PREFIX+code, peerOptions());
+  window.__peer = peer;
+  peer.on('open', ()=>{
+    $('codeSmall').textContent=code; $('codeBig').textContent=code;
+    const link = location.origin+location.pathname+'?join='+code+(qs.get('peerhost')?'&peerhost='+qs.get('peerhost')+'&peerport='+(qs.get('peerport')||9000):'');
+    $('linkText').textContent=link; $('codePill').classList.remove('hide');
+    setStatus('Waiting for player 2'); $('invite').classList.remove('hide');
+  });
+  peer.on('connection', conn=>{
+    if (guestConn && guestConn.open){ conn.on('open',()=>{ conn.send({t:'full'}); setTimeout(()=>conn.close(),500); }); return; }
+    guestConn=conn;
+    conn.on('open', ()=>{
+      setStatus('Jen joined!',true); toast('Player 2 joined — press START on both phones at the title screen');
+      $('invite').classList.add('hide');
+      try{ guestCall = peer.call(conn.peer, hostStream()); }catch(e){ toast('Could not start the video stream: '+e.message); }
+    });
+    conn.on('data', d=>{ if (d && d.t==='m') applyMask(d.m|0); });
+    const gone=()=>{ applyMask(0); if (guestConn===conn){ guestConn=null; setStatus('Player 2 left — waiting',false); } try{guestCall&&guestCall.close();}catch(e){} };
+    conn.on('close', gone); conn.on('error', gone);
+  });
+  peer.on('disconnected', ()=>{ setTimeout(()=>{ try{peer.reconnect();}catch(e){} },1500); });
+  peer.on('error', e=>{
+    if (e.type==='unavailable-id'){ code=makeCode(); peer.destroy(); openRoom(); return; }
+    if (e.type==='network' || e.type==='server-error') toast('Online lobby unreachable — check your internet');
+    else toast('Connection problem: '+e.type);
+  });
+}
+$('pickRom').onclick=()=>$('rom').click();
+$('rom').onchange=e=>{ const f=e.target.files[0]; if (f) startHost(f); };
+$('showInvite').onclick=()=>$('invite').classList.remove('hide');
+$('closeInvite').onclick=()=>$('invite').classList.add('hide');
+$('copyBtn').onclick=async()=>{ try{ await navigator.clipboard.writeText($('linkText').textContent); toast('Link copied'); }catch(e){ toast('Copy failed — long-press the link to copy'); } };
+$('shareBtn').onclick=async()=>{ const url=$('linkText').textContent;
+  if (navigator.share){ try{ await navigator.share({title:'Play Darn & Jen with me',text:'Join my Zombies Ate My Neighbors game — code '+code,url}); }catch(e){} }
+  else { $('copyBtn').onclick(); } };
+
+/* ======================= GUEST ======================= */
+let mask=0, conn=null, padPointers=new Map(), dpadPointers=new Map(), onMask=()=>{};
+function sendMask(){ if (conn && conn.open) conn.send({t:'m',m:mask}); }
+function recompute(){
+  let m=0;
+  for (const k of padPointers.values()) if (k!=null) m|=1<<k;
+  for (const dirs of dpadPointers.values()) for (const k of dirs) m|=1<<k;
+  document.querySelectorAll('#pad .b').forEach(b=>b.classList.toggle('on', !!(m>>(+b.dataset.k)&1)));
+  const dp=$('dpad'); dp.querySelector('.u').classList.toggle('on',!!(m>>UP&1)); dp.querySelector('.d').classList.toggle('on',!!(m>>DOWN&1));
+  dp.querySelector('.l').classList.toggle('on',!!(m>>LEFT&1)); dp.querySelector('.r').classList.toggle('on',!!(m>>RIGHT&1));
+  if (m!==mask){ const pressed = m & ~mask; mask=m; onMask(m); if (pressed && navigator.vibrate) try{navigator.vibrate(8);}catch(e){} }
+}
+function dirsAt(x,y){
+  const r=$('dpad').getBoundingClientRect(); const dx=x-(r.left+r.width/2), dy=y-(r.top+r.height/2);
+  if (Math.hypot(dx,dy) < r.width*0.12) return [];
+  const a=Math.atan2(dy,dx)*180/Math.PI; const out=[];
+  if (a>-67.5 && a<67.5) out.push(RIGHT); if (a>112.5 || a<-112.5) out.push(LEFT);
+  if (a>22.5 && a<157.5) out.push(DOWN); if (a<-22.5 && a>-157.5) out.push(UP);
+  return out;
+}
+function keyAt(x,y){ const el=document.elementFromPoint(x,y); const b=el && el.closest && el.closest('#pad .b'); return b ? +b.dataset.k : null; }
+function setupPad(cb){
+  onMask=cb;
+  const pad=$('pad'), dp=$('dpad');
+  pad.addEventListener('pointerdown', e=>{
+    e.preventDefault();
+    if (dp.contains(e.target)) dpadPointers.set(e.pointerId, dirsAt(e.clientX,e.clientY));
+    else padPointers.set(e.pointerId, keyAt(e.clientX,e.clientY));
+    try{ e.target.setPointerCapture && e.target.releasePointerCapture(e.pointerId); }catch(_){}
+    recompute();
+  }, {passive:false});
+  pad.addEventListener('pointermove', e=>{
+    if (dpadPointers.has(e.pointerId)) dpadPointers.set(e.pointerId, dirsAt(e.clientX,e.clientY));
+    else if (padPointers.has(e.pointerId)) padPointers.set(e.pointerId, keyAt(e.clientX,e.clientY));
+    else return;
+    recompute();
+  });
+  const up=e=>{ dpadPointers.delete(e.pointerId); padPointers.delete(e.pointerId); recompute(); };
+  ['pointerup','pointercancel'].forEach(t=>pad.addEventListener(t, up));
+  document.addEventListener('visibilitychange', ()=>{ if (document.hidden){ padPointers.clear(); dpadPointers.clear(); recompute(); } });
+  document.addEventListener('contextmenu', e=>e.preventDefault());
+}
+function startGuest(c){
+  c=(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if (c.length!==5){ toast('Enter the 5-letter code from the host'); return; }
+  showPlay(); $('game').classList.add('hide'); $('remote').classList.remove('hide'); $('pad').classList.remove('hide');
+  $('codeSmall').textContent=c; setStatus('Connecting to '+c+'…'); setupPad(()=>sendMask());
+  const peer=new Peer(undefined, peerOptions()); window.__peer=peer;
+  peer.on('open', ()=>{
+    conn=peer.connect(PREFIX+c, {reliable:true});
+    conn.on('open', ()=>{ setStatus('Connected — you are Jen',true); setInterval(sendMask,250); });
+    conn.on('data', d=>{ if (d && d.t==='full') toast('That game already has a player 2'); });
+    conn.on('close', ()=>{ setStatus('Host left the game',false); toast('The host closed the game'); mask=0; });
+    setTimeout(()=>{ if (!conn.open) toast('Still connecting… make sure the host has the game running. If it never connects, add a TURN relay in Connection settings.',7000); }, 9000);
+  });
+  peer.on('call', call=>{
+    call.answer();
+    call.on('stream', s=>{ const v=$('remote'); v.srcObject=s; v.play().catch(()=>{}); if (s.getAudioTracks().length) $('sound').classList.remove('hide'); });
+  });
+  peer.on('error', e=>{
+    if (e.type==='peer-unavailable') { setStatus('No game found for '+c,false); toast('No game with that code. Check the code, and make sure the host has started the game.',6000); }
+    else if (e.type==='network' || e.type==='server-error') toast('Online lobby unreachable — check your internet');
+    else toast('Connection problem: '+e.type);
+  });
+  peer.on('disconnected', ()=>{ try{peer.reconnect();}catch(e){} });
+}
+$('sound').onclick=()=>{ const v=$('remote'); v.muted=false; v.play().catch(()=>{}); $('sound').classList.add('hide'); };
+$('joinBtn').onclick=()=>startGuest($('code').value);
+$('code').addEventListener('keydown',e=>{ if (e.key==='Enter') startGuest($('code').value); });
+if (qs.get('join')){ $('code').value=qs.get('join'); startGuest(qs.get('join')); }
+}
+</script>
+</body>
+</html>
